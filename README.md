@@ -1,36 +1,58 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Creators.app — Login & Bookings flows
 
-## Getting Started
+A pixel-focused implementation of the **Login** and **Bookings** flows from the Figma assignment, built with
+Next.js (App Router), React, TypeScript and Tailwind CSS 4. There is no backend: authentication and bookings are
+mocked and persisted in `localStorage`.
 
-First, run the development server:
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # http://localhost:3000
+npm run build && npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## What's built
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+**Login** (`/`)
+- Email sign-in → existing account (password) or new account (create password)
+- Mobile number → 6-digit OTP, with paste support, resend countdown and error state
+- Forgot password → "check your inbox" state
+- Google / Apple buttons (mocked)
+- Complete profile: photo upload with real crop/zoom modal, validation, taken-username suggestions, upload-failure modal
+- "Here's your website" preview with colour and font pickers
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+**Dashboard shell** (`/dashboard`) — sidebar, user menu, global toast, call notifications.
 
-## Learn More
+**Bookings** (`/dashboard/bookings`)
+- First-time intro state and the working calls page
+- Fan / brand request cards, request side panel, Accept, Decline (reason modal + Undo), cancel a call / cancel all
+- Upcoming list with "starts in…", join window and live states, plus the "call starting" / "live now" notifications
 
-To learn more about Next.js, take a look at the following resources:
+**Availability & pricing** (`/dashboard/bookings/availability`)
+- Weekly hours with inline add/edit (greyed-out "in use" times), copy-hours popover, timezone, booking rules, barter card
+- Add-unavailable-days calendar with range selection and a booked-calls warning
+- Save with loading → success toast, plus both unsaved-changes prompts (leaving the page / switching to Pricing)
+- Pricing tab (video & voice × 15/30/60 min)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Mock rules (for reviewers)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Thing | Value |
+| --- | --- |
+| Existing account | any valid email **not** starting with `new` — password `Aanya@123` |
+| New account | email starting with `new` (e.g. `new.you@example.com`); password needs 8+ chars with a letter, number and symbol |
+| OTP | `482916` |
+| Taken username | `aanya`, `admin`, `creator`, `creators`, `test`, `kapoor` |
+| Upload failure | upload a file with `fail` in its name |
 
-## Deploy on Vercel
+The floating **Demo hints** (login) and **Demo controls** (dashboard) pills are reviewer aids, not part of the design.
+Demo controls let you jump the "today's call" between *2h 15m before*, *10 min before* and *live*, switch the Bookings
+page between first-time / set-up states, and restore the seeded requests.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The mock "today" is fixed at Mon 5 Oct 2026 so the dates in the design stay consistent.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Notes
+
+- Out of scope (not in the Figma flows): Messages, Analytics, Brands & Work, DM Automation, Scheduling, Wallet and
+  Learn show a placeholder page.
+- State lives in `lib/` (tiny `useSyncExternalStore` stores); UI is in `components/auth` and `components/dashboard`.
